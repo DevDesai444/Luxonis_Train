@@ -1,0 +1,38 @@
+# Example configuration for training a predefined heavy segmentation model
+
+model:
+  name: segmentation_heavy
+  predefined_model:
+    name: SegmentationModel
+    variant: heavy
+
+loader:
+  params:
+    dataset_name: coco_test
+
+trainer:
+  preprocessing:
+    train_image_size: [384, 512]
+    keep_aspect_ratio: true
+    normalize:
+      active: true
+
+  batch_size: 8
+  epochs: 200
+  n_workers: 4
+  validation_interval: 10
+  n_log_images: 8
+
+  callbacks:
+    - name: ConvertOnTrainEnd
+
+  optimizer:
+    name: SGD
+    params:
+      lr: 0.01
+      momentum: 0.9
+      weight_decay: 0.0005
+      nesterov: true
+
+  scheduler:
+    name: CosineAnnealingLR

@@ -1,0 +1,45 @@
+# Example configuration for tuning a predefined light segmentation model
+
+model:
+  name: detection_light
+  predefined_model:
+    name: DetectionModel
+    variant: light
+
+loader:
+  params:
+    dataset_name: coco_test
+
+trainer:
+  preprocessing:
+    train_image_size: [384, 512]
+    keep_aspect_ratio: true
+    normalize:
+      active: true
+    augmentations:
+      - name: Defocus
+        params:
+          p: 0.1
+      - name: Sharpen
+        params:
+          p: 0.1
+      - name: VerticalFlip
+
+  batch_size: 8
+  epochs: 200
+  validation_interval: 10
+  n_log_images: 8
+
+  scheduler:
+    name: CosineAnnealingLR
+
+tuner:
+  study_name: det_study
+  n_trials: 10
+  storage:
+    backend: sqlite
+  params:
+    trainer.optimizer.name_categorical: ["Adam", "SGD"]
+    trainer.optimizer.params.lr_float: [0.0001, 0.001]
+    trainer.batch_size_int: [4, 16, 4]
+    trainer.preprocessing.augmentations_subset: [["Defocus", "Sharpen", "VerticalFlip"], 2]
